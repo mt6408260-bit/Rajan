@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rajan Bhandari Mountain Racing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:linear-gradient(#64b5e5,#d4e8ef 55%,#426b38);font-family:Arial;text-align:center;color:white}#name{position:absolute;top:12px;width:100%;font-size:25px;font-weight:900;color:#ffe16b;text-shadow:2px 3px 4px #000}#road{position:absolute;top:18%;bottom:0;left:13%;width:74%;background:#555;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}#bike{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);font-size:65px}#obstacles{position:absolute;inset:0;pointer-events:none} .rock{position:absolute;font-size:30px}#controls{position:absolute;bottom:12px;width:100%;display:flex;justify-content:space-around}button{font-size:18px;font-weight:bold;padding:14px;border:0;border-radius:12px;background:#123e60;color:white}#menu{position:absolute;inset:0;background:#071a2dcc;display:flex;align-items:center;justify-content:center}.box{background:#16354b;padding:25px;border-radius:20px;width:85%}h1{color:#ffd34d;font-size:34px}#score{position:absolute;top:55px;width:100%;font-size:20px}
+</style></head>
+<body>
+<div id="name">RAJAN BHANDARI</div><div id="score">0 m</div>
+<div id="road"></div><div id="obstacles"></div><div id="bike">🏍️</div>
+<div id="controls"><button id="left">◀</button><button id="brake">BRAKE</button><button id="right">▶</button><button id="go">GO</button></div>
+<div id="menu"><div class="box"><h1>RAJAN BHANDARI</h1><h2>🏔️ MOUNTAIN RACING 3D</h2><p>Ride through the mountain and avoid rocks!</p><button id="start">START GAME</button></div></div>
+<script>
+let x=50,score=0,run=false,rocks=[],last=0,keys={};
+const $=id=>document.getElementById(id);
+function start(){run=true;score=0;x=50;rocks=[];$('obstacles').innerHTML='';$('menu').style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function hold(id,key){$(id).onpointerdown=e=>{e.preventDefault();keys[key]=true};$(id).onpointerup=$(id).onpointercancel=()=>keys[key]=false}
+hold('left','left');hold('right','right');hold('go','go');hold('brake','brake');
+$('start').onclick=start;
+function loop(t){if(!run)return;let dt=Math.min((t-last)/1000,.05);last=t;
+if(keys.left)x-=100*dt;if(keys.right)x+=100*dt;x=Math.max(22,Math.min(78,x));
+$('bike').style.left=x+'%';score+=dt*(keys.brake?4:keys.go?22:12);$('score').textContent=Math.floor(score)+' m';
+if(Math.random()<dt*.7){let r=document.createElement('div');r.className='rock';r.textContent='🪨';r.style.left=(25+Math.random()*50)+'%';r.style.top='15%';$('obstacles').appendChild(r);rocks.push({el:r,y:15,x:parseFloat(r.style.left)})}
+rocks.forEach(r=>{r.y+=dt*(keys.brake?24:keys.go?65:40);r.el.style.top=r.y+'%';if(r.y>76&&r.y<90&&Math.abs(r.x-x)<9){end();}});
+rocks=rocks.filter(r=>{if(r.y>105){r.el.remove();return false}return true});
+if(run)requestAnimationFrame(loop)}
+function end(){run=false;$('menu').style.display='flex';$('menu').innerHTML='<div class="box"><h1>RIDE OVER!</h1><h2>Distance: '+Math.floor(score)+' m</h2><button onclick="location.reload()">PLAY AGAIN</button></div>'}
+</script></body></html>
